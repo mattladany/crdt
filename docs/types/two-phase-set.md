@@ -53,7 +53,7 @@ fmt.Println(set.Lookup("s1")) // false
 ```go
 set := crdt.NewTwoPhaseSet[int]("numbers")
 for i := 1; i <= 6; i++ {
-	set.Add(i)
+    set.Add(i)
 }
 
 set.RemoveIf(func(n int) bool { return n%2 == 0 })

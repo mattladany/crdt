@@ -41,13 +41,13 @@ check each other. Enforce such limits in your application.
 
 ## Sets
 
-| Type                                         | Remove? | Re-add after remove?  | Concurrent add and remove       | Depends on clocks? |
-| -------------------------------------------- | ------- | --------------------- | ------------------------------- | ------------------ |
-| [`GSet`](types/g-set.md)                     | No      | n/a                   | n/a                             | No                 |
-| [`TwoPhaseSet`](types/two-phase-set.md)      | Yes     | No                    | Remove wins                     | No                 |
-| [`LWWESet`](types/lww-element-set.md)        | Yes     | Yes                   | Later timestamp wins; remove wins a tie | Yes        |
-| [`PNSet`](types/pn-set.md)                   | Yes     | Usually (see page)    | Adds and removes are counted    | No                 |
-| [`ORSet`](types/or-set.md)                   | Yes     | Yes                   | Add wins                        | No                 |
+| Type                                         | Remove? | Re-add after remove?  | Concurrent add and remove                | Depends on clocks? |
+| -------------------------------------------- | ------- | --------------------- | --------------------------------------   | ------------------ |
+| [`GSet`](types/g-set.md)                     | No      | n/a                   | n/a                                      | No                 |
+| [`TwoPhaseSet`](types/two-phase-set.md)      | Yes     | No                    | Remove wins                              | No                 |
+| [`LWWESet`](types/lww-element-set.md)        | Yes     | Yes                   | Later timestamp wins; remove wins a tie  | Yes                |
+| [`PNSet`](types/pn-set.md)                   | Yes     | Usually (see page)    | Adds and removes are counted             | No                 |
+| [`ORSet`](types/or-set.md)                   | Yes     | Yes                   | Add wins                                 | No                 |
 
 **`ORSet` is the usual default** when elements need to be both added and
 removed. Its behaviour matches what users tend to expect: an element you add

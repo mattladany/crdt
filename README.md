@@ -30,26 +30,26 @@ go get github.com/mattladany/crdt@latest
 package main
 
 import (
-	"fmt"
+    "fmt"
 
-	"github.com/mattladany/crdt"
+    "github.com/mattladany/crdt"
 )
 
 func main() {
-	// Two replicas of the same counter: same name, different node IDs.
-	a := crdt.NewGCounter("page-views", "node-a")
-	b := crdt.NewGCounter("page-views", "node-b")
+    // Two replicas of the same counter: same name, different node IDs.
+    a := crdt.NewGCounter("page-views", "node-a")
+    b := crdt.NewGCounter("page-views", "node-b")
 
-	// Each replica is updated independently...
-	a.Increment()
-	a.Increment()
-	b.Increment()
+    // Each replica is updated independently...
+    a.Increment()
+    a.Increment()
+    b.Increment()
 
-	// ...and they converge once they exchange state.
-	a.Merge(b)
-	b.Merge(a)
+    // ...and they converge once they exchange state.
+    a.Merge(b)
+    b.Merge(a)
 
-	fmt.Println(a.Value(), b.Value()) // 3 3
+    fmt.Println(a.Value(), b.Value()) // 3 3
 }
 ```
 
