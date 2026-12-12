@@ -1,8 +1,9 @@
 package crdt
 
 import (
+	"maps"
+
 	"github.com/google/uuid"
-	"golang.org/x/exp/maps"
 )
 
 // ORSet is a CRDT set in which specific elements that are added to the set
