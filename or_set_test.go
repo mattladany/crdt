@@ -262,3 +262,19 @@ func TestORSetMergeRemoteRemoval(t *testing.T) {
 	}
 
 }
+
+func TestORSetMergeDoesNotShareState(t *testing.T) {
+	orset1 := NewORSet[int]("orset")
+	orset1.Add(5)
+	orset2 := NewORSet[int]("orset")
+	orset2.Merge(orset1)
+
+	// orset2's add is concurrent with orset1's remove, so the add should win.
+	orset2.Add(5)
+	orset1.Remove(5)
+	orset2.Merge(orset1)
+
+	if !orset2.Lookup(5) {
+		t.Fatalf("an add concurrent with a remove should survive the merge")
+	}
+}

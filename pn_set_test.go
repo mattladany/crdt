@@ -3,14 +3,14 @@ package crdt
 import "testing"
 
 func TestPNSetInitialization(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	if pnset.Size() != 0 {
 		t.Fatalf("pnset should initialize to a size of 0")
 	}
 }
 
 func TestPNSetAdd(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
 	if pnset.Size() != 1 {
 		t.Fatalf("pnset size should be 1")
@@ -18,7 +18,7 @@ func TestPNSetAdd(t *testing.T) {
 }
 
 func TestPNSetLookupTrue(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
 	if !pnset.Lookup(5) {
 		t.Fatalf("pnset lookup should have been true")
@@ -26,7 +26,7 @@ func TestPNSetLookupTrue(t *testing.T) {
 }
 
 func TestPNSetLookupFalse(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
 	if pnset.Lookup(10) {
 		t.Fatalf("pnset lookup should have been false")
@@ -34,7 +34,7 @@ func TestPNSetLookupFalse(t *testing.T) {
 }
 
 func TestPNSetValidRemove(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
 	pnset.Remove(5)
 	if pnset.Size() != 0 {
@@ -46,7 +46,7 @@ func TestPNSetValidRemove(t *testing.T) {
 }
 
 func TestPNSetInvalidRemove(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Remove(5)
 	pnset.Add(5)
 	if pnset.Size() != 1 {
@@ -58,9 +58,9 @@ func TestPNSetInvalidRemove(t *testing.T) {
 }
 
 func TestPNSetMerge(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
-	pnset2 := NewPNSet[int]("pnset")
+	pnset2 := NewPNSet[int]("pnset", "node2")
 	pnset2.Add(10)
 	pnset2.Add(15)
 	pnset2.Remove(10)
@@ -86,9 +86,9 @@ func TestPNSetMerge(t *testing.T) {
 }
 
 func TestPNSetMergeRemoveRaceConditionCausingEmptyAdd(t *testing.T) {
-	pnset1 := NewPNSet[int]("pnset")
+	pnset1 := NewPNSet[int]("pnset", "node1")
 	pnset1.Add(5)
-	pnset2 := NewPNSet[int]("pnset")
+	pnset2 := NewPNSet[int]("pnset", "node2")
 	pnset2.Merge(pnset1)
 
 	pnset1.Remove(5)
@@ -103,9 +103,9 @@ func TestPNSetMergeRemoveRaceConditionCausingEmptyAdd(t *testing.T) {
 }
 
 func TestPNSetMergeIdempotent(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
-	pnset2 := NewPNSet[int]("pnset")
+	pnset2 := NewPNSet[int]("pnset", "node2")
 	pnset2.Add(10)
 	pnset2.Add(15)
 	pnset2.Remove(10)
@@ -145,9 +145,9 @@ func TestPNSetMergeIdempotent(t *testing.T) {
 }
 
 func TestPNSetMergeUnmatchedName(t *testing.T) {
-	pnset := NewPNSet[int]("pnset")
+	pnset := NewPNSet[int]("pnset", "node1")
 	pnset.Add(5)
-	pnset2 := NewPNSet[int]("pnset2")
+	pnset2 := NewPNSet[int]("pnset2", "node2")
 	pnset2.Add(10)
 	pnset2.Add(15)
 	pnset2.Remove(10)
@@ -169,5 +169,32 @@ func TestPNSetMergeUnmatchedName(t *testing.T) {
 	}
 	if pnset.Lookup(15) {
 		t.Fatalf("pnset lookup for 15 should have been false after merge")
+	}
+}
+
+func TestPNSetMergeDoesNotShareState(t *testing.T) {
+	pnset1 := NewPNSet[int]("pnset", "node1")
+	pnset1.Add(5)
+	pnset2 := NewPNSet[int]("pnset", "node2")
+	pnset2.Merge(pnset1)
+
+	pnset2.Remove(5)
+
+	if !pnset1.Lookup(5) {
+		t.Fatalf("removing from pnset2 should not affect pnset1 before they merge")
+	}
+}
+
+func TestPNSetMergeConcurrentAdds(t *testing.T) {
+	pnset1 := NewPNSet[int]("pnset", "node1")
+	pnset2 := NewPNSet[int]("pnset", "node2")
+	pnset1.Add(5)
+	pnset2.Add(5)
+
+	pnset1.Merge(pnset2)
+	pnset1.Remove(5)
+
+	if !pnset1.Lookup(5) {
+		t.Fatalf("two concurrent adds and one remove should leave 5 in the set")
 	}
 }

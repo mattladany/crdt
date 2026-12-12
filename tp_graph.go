@@ -72,11 +72,20 @@ func (graph *TwoPhaseGraph[T]) LookupVertex(vertex T) bool {
 
 // LookupEdge reports whether the provided edge v1 -> v2 currently exists within the
 // graph or not.
+// An edge only exists while both of its vertices exist; this matters after a
+// merge, where one replica may have added an edge to a vertex that another
+// replica concurrently removed.
 func (graph *TwoPhaseGraph[T]) LookupEdge(v1 T, v2 T) bool {
-	return graph.edges.Lookup(edge[T]{
+	return graph.edgeExists(edge[T]{
 		v1: v1,
 		v2: v2,
 	})
+}
+
+func (graph *TwoPhaseGraph[T]) edgeExists(e edge[T]) bool {
+	return graph.edges.Lookup(e) &&
+		graph.vertices.Lookup(e.v1) &&
+		graph.vertices.Lookup(e.v2)
 }
 
 // VertexCount returns the current number of vertices that exist within the graph.
@@ -86,12 +95,18 @@ func (graph *TwoPhaseGraph[T]) VertexCount() int {
 
 // EdgeCount returns the current number of edges that exist within the graph.
 func (graph *TwoPhaseGraph[T]) EdgeCount() int {
-	return graph.edges.Size()
+	count := 0
+	for _, e := range graph.edges.gset.getSet() {
+		if graph.edgeExists(e) {
+			count++
+		}
+	}
+	return count
 }
 
 // Merge will merge the contents of the TwoPhaseSets vertices and edges from that
 // to this graph.
-// This is an idempotent operation and is a no-op if graph.name != graph.name.
+// This is an idempotent operation and is a no-op if graph.name != that.name.
 func (graph *TwoPhaseGraph[T]) Merge(that *TwoPhaseGraph[T]) {
 	if graph.name == that.name {
 		graph.vertices.Merge(that.vertices)

@@ -127,3 +127,15 @@ func TestMVRegisterMergeIdempotence(t *testing.T) {
 		t.Fatalf("reg[node2] should be 10, was %d", reg.Value()["node2"])
 	}
 }
+
+func TestMVRegisterMergeDoesNotShareState(t *testing.T) {
+	reg1 := NewMVRegister("reg", "node1", 1)
+	reg2 := NewMVRegister("reg", "node2", 2)
+	reg2.Merge(reg1)
+
+	reg1.registers["node1"].Assign(3)
+
+	if reg2.Value()["node1"] != 1 {
+		t.Fatalf("changing reg1 should not affect reg2 before they merge")
+	}
+}

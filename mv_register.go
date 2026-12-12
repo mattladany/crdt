@@ -1,9 +1,9 @@
 package crdt
 
-// MVRegister is a CRDT register that holds a registerValue for each node that
-// exists within the cluster.
-// TODO the values of each register here could be a LWWRegister to avoid
-// duplicating logic.
+// MVRegister is a CRDT register that holds the most recently assigned value
+// from each node in the cluster, using a LWWRegister per node.
+// Note, this is not the version-vector based multi-value register described
+// in the paper: concurrent writes are kept per node, not per causal history.
 type MVRegister[T any] struct {
 	name      string
 	node      string
@@ -47,12 +47,9 @@ func (reg *MVRegister[T]) Merge(that *MVRegister[T]) {
 		return
 	}
 	for node, subReg := range that.registers {
-		if _, exists := reg.registers[node]; exists {
-			if reg.registers[node].timestamp < subReg.timestamp {
-				reg.registers[node] = subReg
-			}
-		} else {
-			reg.registers[node] = subReg
+		if existing, exists := reg.registers[node]; !exists || existing.timestamp < subReg.timestamp {
+			copied := *subReg
+			reg.registers[node] = &copied
 		}
 	}
 }

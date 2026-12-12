@@ -27,12 +27,12 @@ func (counter *PNCounter) Value() int {
 
 // Increment increases the value of this counter by 1.
 func (counter *PNCounter) Increment() {
-	counter.positives.values[counter.node]++
+	counter.positives.Increment()
 }
 
 // Decrement decreases the value of this counter by 1.
 func (counter *PNCounter) Decrement() {
-	counter.negatives.values[counter.node]++
+	counter.negatives.Increment()
 }
 
 // Merge performs an idempotent operation of which each GCounter in counter is
