@@ -30,7 +30,8 @@ func (reg *MVRegister[T]) Assign(value T) {
 	reg.registers[reg.node] = NewLWWRegister(reg.name, value)
 }
 
-// Value returns a map of node -> value for each node in the cluster.
+// Value returns a map of node -> value for each node this replica has
+// received a value from, including itself.
 func (reg *MVRegister[T]) Value() map[string]T {
 	values := make(map[string]T)
 	for node, register := range reg.registers {
