@@ -38,7 +38,9 @@ func (pnset *PNSet[T]) Add(value T) {
 
 // Remove removes the specified value from the set (i.e., its counter is
 // decremented by 1).
-// This is functionally a no-op if value does not exist in the set.
+// This is a no-op if this replica has never seen value, either through Add or
+// through Merge. Otherwise the counter is decremented even if it is already 0
+// or below, which can leave it negative.
 func (pnset *PNSet[T]) Remove(value T) {
 	if counter, exists := pnset.set[value]; exists {
 		counter.Decrement()

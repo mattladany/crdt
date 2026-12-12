@@ -34,7 +34,7 @@ func (gset *GSet[T]) Lookup(value T) (exists bool) {
 	return
 }
 
-// Size returns number of elements that currently exist within the set.
+// Size returns the number of elements that currently exist within the set.
 func (gset *GSet[T]) Size() int {
 	return len(gset.set)
 }

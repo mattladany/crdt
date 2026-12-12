@@ -29,7 +29,7 @@ func NewORSet[T comparable](name string) *ORSet[T] {
 
 // Add adds the specified value to the set.
 // Functionally, this creates a new unique ID and adds it to this element's
-// List of currently added IDs.
+// list of currently added IDs.
 func (orset *ORSet[T]) Add(value T) {
 	uniqueId := uuid.NewString()
 	if uniqueIds, exists := orset.set[value]; exists {
@@ -57,7 +57,7 @@ func (orset *ORSet[T]) Remove(value T) {
 	}
 }
 
-// Lookup reports whether T value exists within the set.
+// Lookup reports whether the T value exists within the set.
 func (orset *ORSet[T]) Lookup(value T) bool {
 	if uniqueIds, exists := orset.set[value]; exists {
 		return len(uniqueIds) > 0

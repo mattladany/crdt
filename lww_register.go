@@ -36,7 +36,7 @@ func (reg *LWWRegister[T]) Assign(value T) {
 	reg.value = value
 }
 
-// Merge will assign the value and timetamp in that to reg if and only if
+// Merge will assign the value and timestamp in that to reg if and only if
 // reg.name == that.name AND reg.timestamp < that.timestamp.
 // This is an idempotent operation.
 func (reg *LWWRegister[T]) Merge(that *LWWRegister[T]) {

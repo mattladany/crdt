@@ -1,6 +1,6 @@
 package crdt
 
-// TwoPhaseGraph is a CRDT graph in which edges and vertexes can only be added
+// TwoPhaseGraph is a CRDT graph in which edges and vertices can only be added
 // or removed once throughout the lifetime of the graph.
 type TwoPhaseGraph[T comparable] struct {
 	name     string
@@ -17,7 +17,7 @@ type edge[T comparable] struct {
 
 // NewTwoPhaseGraph constructs a TwoPhaseGraph with the provided name.
 // It is assumed the name of this specific TwoPhaseGraph uniquely identifies this
-// register throughout the cluster.
+// graph throughout the cluster.
 func NewTwoPhaseGraph[T comparable](name string) *TwoPhaseGraph[T] {
 	tpgraph := new(TwoPhaseGraph[T])
 	tpgraph.name = name

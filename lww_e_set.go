@@ -17,7 +17,7 @@ type LWWESet[T comparable] struct {
 	removeSet map[T]int64
 }
 
-// NewLLWESet constructs an empty LWWESet with the associated name.
+// NewLWWESet constructs an empty LWWESet with the associated name.
 // It is assumed the name of this specific LWWESet uniquely identifies this
 // set throughout the cluster.
 func NewLWWESet[T comparable](name string) *LWWESet[T] {
@@ -34,7 +34,7 @@ func (lwweSet *LWWESet[T]) Add(value T) {
 	lwweSet.addSet[value] = time.Now().UnixNano()
 }
 
-// Remove removes the specified value from the set  (i.e., its timestamp in
+// Remove removes the specified value from the set (i.e., its timestamp in
 // the removeSet gets updated to now).
 // This is a no-op if the value has never been added to the set previously.
 func (lwweSet *LWWESet[T]) Remove(value T) {
@@ -69,7 +69,7 @@ func (lwweSet *LWWESet[T]) Size() int {
 }
 
 // Merge adds all elements in that.addSet and that.removeSet to lwweSet.addSet
-// and llweSet.removeSet respectively, accounting for colissions by storing
+// and lwweSet.removeSet respectively, accounting for collisions by storing
 // the most recent of the two timestamps.
 // This is an idempotent operation and is a no-op if lwweSet.name != that.name.
 func (lwweSet *LWWESet[T]) Merge(that *LWWESet[T]) {

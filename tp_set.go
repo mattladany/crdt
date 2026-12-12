@@ -2,7 +2,7 @@ package crdt
 
 // TwoPhaseSet is a CRDT set in which an element can be added and removed only
 // once in the lifetime of this set.
-// This is executed by having to GSets internally, one that holds elements
+// This is executed by having two GSets internally, one that holds elements
 // that have been added, the other elements that have been removed.
 // The types of elements (T) must be set on initialization.
 type TwoPhaseSet[T comparable] struct {
