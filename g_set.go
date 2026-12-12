@@ -1,6 +1,9 @@
 package crdt
 
-import "golang.org/x/exp/maps"
+import (
+	"maps"
+	"slices"
+)
 
 // GSet is a CRDT set in which elements can only be added to it.
 // The types of elements (T) must be set on initialization.
@@ -38,7 +41,7 @@ func (gset *GSet[T]) Size() int {
 
 // getSet returns a slice of all the elements that currently exist within the set.
 func (gset *GSet[T]) getSet() []T {
-	return maps.Keys(gset.set)
+	return slices.Collect(maps.Keys(gset.set))
 }
 
 // Merge adds all elements in that.set to gset.set.

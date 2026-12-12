@@ -348,3 +348,30 @@ func TestTPGraphMergeNameMismatch(t *testing.T) {
 		t.Fatalf("tpgraph edges should have a size of 1")
 	}
 }
+
+func TestTPGraphMergeEdgeToRemovedVertex(t *testing.T) {
+	tpgraph1 := NewTwoPhaseGraph[int]("tpgraph")
+	tpgraph1.AddVertex(1)
+	tpgraph1.AddVertex(2)
+	tpgraph2 := NewTwoPhaseGraph[int]("tpgraph")
+	tpgraph2.Merge(tpgraph1)
+
+	// Concurrently: replica 1 removes vertex 2, replica 2 adds an edge to it.
+	tpgraph1.RemoveVertex(2)
+	tpgraph2.AddEdge(1, 2)
+
+	tpgraph1.Merge(tpgraph2)
+	tpgraph2.Merge(tpgraph1)
+
+	for i, g := range []*TwoPhaseGraph[int]{tpgraph1, tpgraph2} {
+		if g.LookupVertex(2) {
+			t.Fatalf("replica %d: vertex 2 should have been removed", i+1)
+		}
+		if g.LookupEdge(1, 2) {
+			t.Fatalf("replica %d: edge 1 -> 2 should not exist once vertex 2 is removed", i+1)
+		}
+		if g.EdgeCount() != 0 {
+			t.Fatalf("replica %d: edge count should be 0, got %d", i+1, g.EdgeCount())
+		}
+	}
+}

@@ -1,8 +1,9 @@
 package crdt
 
 import (
+	"maps"
+
 	"github.com/google/uuid"
-	"golang.org/x/exp/maps"
 )
 
 // ORSet is a CRDT set in which specific elements that are added to the set
@@ -85,7 +86,7 @@ func (orset *ORSet[T]) Merge(that *ORSet[T]) {
 		if uuids, exists := orset.set[value]; exists {
 			maps.Copy(uuids, thatUuids)
 		} else {
-			orset.set[value] = thatUuids
+			orset.set[value] = maps.Clone(thatUuids)
 		}
 	}
 
@@ -93,7 +94,7 @@ func (orset *ORSet[T]) Merge(that *ORSet[T]) {
 		if uuids, exists := orset.tombstone[value]; exists {
 			maps.Copy(uuids, thatUuids)
 		} else {
-			orset.tombstone[value] = thatUuids
+			orset.tombstone[value] = maps.Clone(thatUuids)
 		}
 	}
 

@@ -1,23 +1,25 @@
 package crdt
 
 // PNSet is a CRDT set in which each element can be added/removed from the set.
-// Uses a PNCounter that is assumed to have only one node to abstract
-// additions and removals of elements from the set.
+// Each element has a PNCounter that tracks additions and removals per node;
+// an element is in the set while its counter is greater than 0.
 // Note, it is possible for a no-op add to occur if two nodes remove the same
 // element from the set and are then merged again, making the counter equal to
 // -1.
 // The types of elements (T) must be set on initialization.
 type PNSet[T comparable] struct {
 	name string
+	node string
 	set  map[T]*PNCounter
 }
 
-// NewPNSet constructs a PNSet with the associated name.
+// NewPNSet constructs a PNSet with the associated name, for the given node.
 // It is assumed the name of this specific PNSet uniquely identifies this
-// set throughout the cluster.
-func NewPNSet[T comparable](name string) *PNSet[T] {
+// set throughout the cluster, and that node uniquely identifies this replica.
+func NewPNSet[T comparable](name string, node string) *PNSet[T] {
 	pnset := new(PNSet[T])
 	pnset.name = name
+	pnset.node = node
 	pnset.set = make(map[T]*PNCounter)
 	return pnset
 }
@@ -28,7 +30,7 @@ func (pnset *PNSet[T]) Add(value T) {
 	if counter, exists := pnset.set[value]; exists {
 		counter.Increment()
 	} else {
-		newCounter := NewPNCounter(pnset.name, pnset.name)
+		newCounter := NewPNCounter(pnset.name, pnset.node)
 		newCounter.Increment()
 		pnset.set[value] = newCounter
 	}
@@ -69,11 +71,12 @@ func (pnset *PNSet[T]) Merge(that *PNSet[T]) {
 	if pnset.name != that.name {
 		return
 	}
-	for value, counter := range that.set {
-		if _, exists := pnset.set[value]; !exists {
+	for value, thatCounter := range that.set {
+		counter, exists := pnset.set[value]
+		if !exists {
+			counter = NewPNCounter(pnset.name, pnset.node)
 			pnset.set[value] = counter
-		} else {
-			pnset.set[value].Merge(counter)
 		}
+		counter.Merge(thatCounter)
 	}
 }
