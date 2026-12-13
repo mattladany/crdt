@@ -45,3 +45,12 @@ func (reg *LWWRegister[T]) Merge(that *LWWRegister[T]) {
 		reg.timestamp = that.timestamp
 	}
 }
+
+// Clone returns a copy of reg with the same name, value and timestamp. The
+// value itself is copied as is, not deeply. Clone is the safe way to hand
+// state to another goroutine: take the clone in the goroutine that owns reg,
+// then pass it on.
+func (reg *LWWRegister[T]) Clone() *LWWRegister[T] {
+	clone := *reg
+	return &clone
+}

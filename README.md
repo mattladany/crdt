@@ -86,8 +86,9 @@ Not sure which one you need? See [Choosing a type](docs/choosing-a-type.md).
 
 - **No serialization.** State is held in unexported fields and can't be
   encoded, so `Merge` only works between values in the same process.
-- **Not goroutine-safe.** Guard shared values with a mutex, or give each
-  goroutine its own replica.
+- **No internal locking.** Like most Go types, a value must not be modified
+  while another goroutine uses it. Give each goroutine its own replica and
+  send it `Clone`s to merge, or guard a shared value with a mutex.
 - **Wall-clock timestamps.** `LWWRegister`, `LWWESet` and `MVRegister` order
   writes by `time.Now().UnixNano()`. Clock skew can pick the wrong winner, and
   `LWWRegister` replicas whose writes tie on timestamp don't converge.

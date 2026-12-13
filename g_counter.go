@@ -1,5 +1,7 @@
 package crdt
 
+import "maps"
+
 // GCounter is a CRDT counter that can only be incremented.
 type GCounter struct {
 	name   string
@@ -50,4 +52,16 @@ func (counter *GCounter) Merge(that *GCounter) {
 			counter.values[key] = thatValue
 		}
 	}
+}
+
+// Clone returns a deep copy of counter that shares no state with it.
+//
+// The copy keeps counter's name and node ID, so treat it as a snapshot rather than
+// a new replica: merge it into other replicas, but don't update it alongside
+// counter. Clone is the safe way to hand state to another goroutine: take the
+// clone in the goroutine that owns counter, then pass it on.
+func (counter *GCounter) Clone() *GCounter {
+	clone := *counter
+	clone.values = maps.Clone(counter.values)
+	return &clone
 }

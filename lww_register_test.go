@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
@@ -90,5 +91,22 @@ func TestLWWRegisterMergeUnmatchedName(t *testing.T) {
 
 	if reg.Value() != 5 {
 		t.Fatalf("reg.value should be 5, was %d", reg.Value())
+	}
+}
+
+func TestLWWRegisterClone(t *testing.T) {
+	reg := NewLWWRegister("reg1", "a")
+
+	clone := reg.Clone()
+	if !reflect.DeepEqual(reg, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	reg.Assign("b")
+	if clone.Value() != "a" {
+		t.Fatalf("assigning to the original should not change the clone")
+	}
+	clone.Assign("c")
+	if reg.Value() != "b" {
+		t.Fatalf("assigning to the clone should not change the original")
 	}
 }

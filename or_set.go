@@ -111,3 +111,24 @@ func (orset *ORSet[T]) Merge(that *ORSet[T]) {
 		return true
 	})
 }
+
+// Clone returns a deep copy of orset that shares no state with it, with the
+// same name. Clone is the safe way to hand state to another goroutine: take
+// the clone in the goroutine that owns orset, then pass it on.
+func (orset *ORSet[T]) Clone() *ORSet[T] {
+	clone := *orset
+	clone.set = cloneTags(orset.set)
+	clone.tombstone = cloneTags(orset.tombstone)
+	return &clone
+}
+
+func cloneTags[T comparable](tags map[T]map[string]bool) map[T]map[string]bool {
+	if tags == nil {
+		return nil
+	}
+	clone := make(map[T]map[string]bool, len(tags))
+	for value, uuids := range tags {
+		clone[value] = maps.Clone(uuids)
+	}
+	return clone
+}

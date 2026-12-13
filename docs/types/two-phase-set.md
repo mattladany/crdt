@@ -17,15 +17,16 @@ a tombstone.
 
 ## Operations
 
-| Method                              | Description                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| `NewTwoPhaseSet[T](name string)`    | Creates an empty set.                                                        |
-| `Add(value T)`                      | Adds `value`. Has no visible effect if `value` was ever removed.             |
-| `Remove(value T)`                   | Removes `value` permanently. Ignored if this replica has never seen it added. |
-| `RemoveIf(fn func(T) bool)`         | Removes every element ever added for which `fn` returns true.                |
-| `Lookup(value T) bool`              | Reports whether `value` is added and not removed.                            |
-| `Size() int`                        | Returns the number of elements currently in the set.                         |
-| `Merge(that *TwoPhaseSet[T])`       | Merges both the added and the removed sets.                                  |
+| Method                           | Description                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| `NewTwoPhaseSet[T](name string)` | Creates an empty set.                                                         |
+| `Add(value T)`                   | Adds `value`. Has no visible effect if `value` was ever removed.              |
+| `Remove(value T)`                | Removes `value` permanently. Ignored if this replica has never seen it added. |
+| `RemoveIf(fn func(T) bool)`      | Removes every element ever added for which `fn` returns true.                 |
+| `Lookup(value T) bool`           | Reports whether `value` is added and not removed.                             |
+| `Size() int`                     | Returns the number of elements currently in the set.                          |
+| `Merge(that *TwoPhaseSet[T])`    | Merges both the added and the removed sets.                                   |
+| `Clone() *TwoPhaseSet[T]`        | Returns a deep copy, to hand to another goroutine.                            |
 
 ## Merge semantics
 

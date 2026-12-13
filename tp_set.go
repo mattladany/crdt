@@ -67,3 +67,13 @@ func (tpset *TwoPhaseSet[T]) Merge(that *TwoPhaseSet[T]) {
 		tpset.tombstone.Merge(that.tombstone)
 	}
 }
+
+// Clone returns a deep copy of tpset that shares no state with it, with the
+// same name. Clone is the safe way to hand state to another goroutine: take
+// the clone in the goroutine that owns tpset, then pass it on.
+func (tpset *TwoPhaseSet[T]) Clone() *TwoPhaseSet[T] {
+	clone := *tpset
+	clone.gset = tpset.gset.Clone()
+	clone.tombstone = tpset.tombstone.Clone()
+	return &clone
+}

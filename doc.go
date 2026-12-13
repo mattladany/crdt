@@ -24,10 +24,17 @@
 // per-replica state also take a node ID, which must be unique to each
 // replica.
 //
+// # Goroutines
+//
+// Values have no internal locking. Concurrent reads are safe, but a value must
+// not be modified while another goroutine reads, modifies or merges it. Either
+// guard a shared value with a mutex, or give each goroutine its own replica
+// and share state by sending a copy made with Clone, as in the goroutines
+// example.
+//
 // # Limitations
 //
-// Values are not safe for concurrent use by multiple goroutines, and the
-// package does not serialize state for sending between processes. The
+// The package does not serialize state for sending between processes. The
 // last-writer-wins types order writes by time.Now().UnixNano() and assume
 // clocks agree across replicas. See the caveats guide at
 // https://github.com/mattladany/crdt/blob/main/docs/caveats.md for details.

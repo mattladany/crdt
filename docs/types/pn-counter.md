@@ -14,13 +14,14 @@ A `PNCounter` is two [`GCounter`](g-counter.md)s: one counts increments
 
 ## Operations
 
-| Method                               | Description                                   |
-| ------------------------------------ | --------------------------------------------- |
-| `NewPNCounter(name, node string)`    | Creates a counter at 0 for replica `node`.    |
-| `Increment()`                        | Adds 1.                                       |
-| `Decrement()`                        | Subtracts 1.                                  |
-| `Value() int`                        | Returns increments minus decrements.          |
-| `Merge(that *PNCounter)`             | Merges the increment and decrement counters.  |
+| Method                            | Description                                        |
+| --------------------------------- | -------------------------------------------------- |
+| `NewPNCounter(name, node string)` | Creates a counter at 0 for replica `node`.         |
+| `Increment()`                     | Adds 1.                                            |
+| `Decrement()`                     | Subtracts 1.                                       |
+| `Value() int`                     | Returns increments minus decrements.               |
+| `Merge(that *PNCounter)`          | Merges the increment and decrement counters.       |
+| `Clone() *PNCounter`              | Returns a deep copy, to hand to another goroutine. |
 
 ## Merge semantics
 
@@ -51,6 +52,8 @@ fmt.Println(a.Value(), b.Value()) // 2 2
   not prevent this: two replicas at 1 can each decrement, and the merged value
   is -1. The paper (§3.1.4) discusses why a non-negative counter is hard.
 - Node IDs must be unique per replica, as for `GCounter`.
+- A clone keeps the original's node ID, so it is a snapshot, not a new
+  replica. Merge it into other replicas, but don't update it.
 - Merging counters with different names silently does nothing.
 
 See [Caveats](../caveats.md).

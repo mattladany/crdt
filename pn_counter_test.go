@@ -1,6 +1,9 @@
 package crdt
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestPNCounterEmptyInitialization(t *testing.T) {
 	counter := NewPNCounter("counter1", "srv1")
@@ -223,5 +226,27 @@ func TestPNCounterMergeUnmatchedName(t *testing.T) {
 	}
 	if counter1.Value() != 0 {
 		t.Fatalf("counter value should be 0")
+	}
+}
+
+func TestPNCounterClone(t *testing.T) {
+	counter := NewPNCounter("counter1", "srv1")
+	counter.Increment()
+	counter.Increment()
+	counter.Decrement()
+
+	clone := counter.Clone()
+	if !reflect.DeepEqual(counter, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	counter.Increment()
+	counter.Decrement()
+	counter.Decrement()
+	if clone.Value() != 1 {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.Increment()
+	if counter.Value() != 0 {
+		t.Fatalf("updating the clone should not change the original")
 	}
 }

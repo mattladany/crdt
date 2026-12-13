@@ -18,18 +18,19 @@ the graph.
 
 ## Operations
 
-| Method                                   | Description                                                                        |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `NewTwoPhaseGraph[T](name string)`       | Creates an empty graph.                                                            |
-| `AddVertex(vertex T)`                    | Adds `vertex`. Has no visible effect if it was ever removed.                       |
-| `AddEdge(v1, v2 T)`                      | Adds the edge `v1 → v2`, only if both vertices are currently in the graph.         |
-| `RemoveVertex(vertex T)`                 | Removes `vertex` permanently, along with every edge to or from it.                 |
-| `RemoveEdge(v1, v2 T)`                   | Removes the edge `v1 → v2` permanently.                                            |
-| `LookupVertex(vertex T) bool`            | Reports whether `vertex` is in the graph.                                          |
-| `LookupEdge(v1, v2 T) bool`              | Reports whether `v1 → v2` is in the graph and both its vertices exist.             |
-| `VertexCount() int`                      | Returns the number of vertices.                                                    |
-| `EdgeCount() int`                        | Returns the number of edges whose vertices both exist.                             |
-| `Merge(that *TwoPhaseGraph[T])`          | Merges the vertex sets and the edge sets.                                          |
+| Method                             | Description                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `NewTwoPhaseGraph[T](name string)` | Creates an empty graph.                                                    |
+| `AddVertex(vertex T)`              | Adds `vertex`. Has no visible effect if it was ever removed.               |
+| `AddEdge(v1, v2 T)`                | Adds the edge `v1 → v2`, only if both vertices are currently in the graph. |
+| `RemoveVertex(vertex T)`           | Removes `vertex` permanently, along with every edge to or from it.         |
+| `RemoveEdge(v1, v2 T)`             | Removes the edge `v1 → v2` permanently.                                    |
+| `LookupVertex(vertex T) bool`      | Reports whether `vertex` is in the graph.                                  |
+| `LookupEdge(v1, v2 T) bool`        | Reports whether `v1 → v2` is in the graph and both its vertices exist.     |
+| `VertexCount() int`                | Returns the number of vertices.                                            |
+| `EdgeCount() int`                  | Returns the number of edges whose vertices both exist.                     |
+| `Merge(that *TwoPhaseGraph[T])`    | Merges the vertex sets and the edge sets.                                  |
+| `Clone() *TwoPhaseGraph[T]`        | Returns a deep copy, to hand to another goroutine.                         |
 
 ## Merge semantics
 

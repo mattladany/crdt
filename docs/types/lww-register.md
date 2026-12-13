@@ -18,12 +18,13 @@ set it. `T` can be any type.
 
 ## Operations
 
-| Method                                   | Description                                                     |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `NewLWWRegister[T](name string, value T)`| Creates a register holding `value`, stamped with the current time. |
-| `Assign(value T)`                        | Sets the value and stamps it with the current time.             |
-| `Value() T`                              | Returns the current value.                                      |
-| `Merge(that *LWWRegister[T])`            | Takes `that`'s value if its timestamp is strictly newer.        |
+| Method                                    | Description                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------- |
+| `NewLWWRegister[T](name string, value T)` | Creates a register holding `value`, stamped with the current time.            |
+| `Assign(value T)`                         | Sets the value and stamps it with the current time.                           |
+| `Value() T`                               | Returns the current value.                                                    |
+| `Merge(that *LWWRegister[T])`             | Takes `that`'s value if its timestamp is strictly newer.                      |
+| `Clone() *LWWRegister[T]`                 | Returns a copy, to hand to another goroutine. The value is not copied deeply. |
 
 ## Merge semantics
 

@@ -22,12 +22,13 @@ own node's register.
 
 ## Operations
 
-| Method                                                | Description                                                       |
-| ----------------------------------------------------- | ----------------------------------------------------------------- |
-| `NewMVRegister[T](name, node string, initialValue T)` | Creates a register with `initialValue` as this node's value.      |
-| `Assign(value T)`                                     | Sets this node's value, stamped with the current time.            |
-| `Value() map[string]T`                                | Returns the latest value from each node this replica has heard from. |
-| `Merge(that *MVRegister[T])`                          | For each node, keeps the value with the newer timestamp.          |
+| Method                                                | Description                                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `NewMVRegister[T](name, node string, initialValue T)` | Creates a register with `initialValue` as this node's value.                       |
+| `Assign(value T)`                                     | Sets this node's value, stamped with the current time.                             |
+| `Value() map[string]T`                                | Returns the latest value from each node this replica has heard from.               |
+| `Merge(that *MVRegister[T])`                          | For each node, keeps the value with the newer timestamp.                           |
+| `Clone() *MVRegister[T]`                              | Returns a copy, to hand to another goroutine. Stored values are not copied deeply. |
 
 ## Merge semantics
 
@@ -59,6 +60,8 @@ fmt.Println(b.Value()) // map[node-a:busy node-b:idle]
 - If a node writes twice within one clock tick, a replica that merged the first
   write will not accept the second, because the timestamps tie.
 - Node IDs must be unique per replica.
+- A clone keeps the original's node ID, so it is a snapshot, not a new
+  replica. Merge it into other replicas, but don't update it.
 - Values are stored as they are. After a merge, replicas may share the same
   slice, map or pointer; don't modify stored values in place.
 - Merging registers with different names silently does nothing.

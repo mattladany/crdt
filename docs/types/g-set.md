@@ -15,13 +15,14 @@ type.
 
 ## Operations
 
-| Method                        | Description                                         |
-| ----------------------------- | --------------------------------------------------- |
-| `NewGSet[T](name string)`     | Creates an empty set.                               |
-| `Add(value T)`                | Adds `value`. Adding it again has no effect.        |
-| `Lookup(value T) bool`        | Reports whether `value` is in the set.              |
-| `Size() int`                  | Returns the number of elements.                     |
-| `Merge(that *GSet[T])`        | Adds every element of `that`.                       |
+| Method                    | Description                                        |
+| ------------------------- | -------------------------------------------------- |
+| `NewGSet[T](name string)` | Creates an empty set.                              |
+| `Add(value T)`            | Adds `value`. Adding it again has no effect.       |
+| `Lookup(value T) bool`    | Reports whether `value` is in the set.             |
+| `Size() int`              | Returns the number of elements.                    |
+| `Merge(that *GSet[T])`    | Adds every element of `that`.                      |
+| `Clone() *GSet[T]`        | Returns a deep copy, to hand to another goroutine. |
 
 ## Merge semantics
 

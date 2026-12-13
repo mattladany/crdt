@@ -2,6 +2,7 @@ package crdt_test
 
 import (
 	"fmt"
+	"sync"
 
 	"github.com/mattladany/crdt"
 )
@@ -23,6 +24,36 @@ func Example() {
 
 	fmt.Println(a.Value(), b.Value())
 	// Output: 3 3
+}
+
+// Each goroutine owns its replica and updates it without locks. To share its
+// state, it sends a Clone over a channel; the receiver merges each snapshot
+// while the sender carries on updating its own replica.
+func Example_goroutines() {
+	snapshots := make(chan *crdt.GCounter)
+
+	var workers sync.WaitGroup
+	for i := range 3 {
+		workers.Go(func() {
+			replica := crdt.NewGCounter("jobs", fmt.Sprintf("worker-%d", i))
+			for range 10 {
+				replica.Increment()
+				snapshots <- replica.Clone()
+			}
+		})
+	}
+	go func() {
+		workers.Wait()
+		close(snapshots)
+	}()
+
+	total := crdt.NewGCounter("jobs", "collector")
+	for snapshot := range snapshots {
+		total.Merge(snapshot)
+	}
+
+	fmt.Println(total.Value())
+	// Output: 30
 }
 
 func ExampleGCounter() {

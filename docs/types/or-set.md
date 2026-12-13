@@ -21,14 +21,15 @@ removed.
 
 ## Operations
 
-| Method                         | Description                                                                 |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `NewORSet[T](name string)`     | Creates an empty set.                                                       |
-| `Add(value T)`                 | Adds `value` with a new unique tag.                                         |
-| `Remove(value T)`              | Removes every tag of `value` that this replica has seen.                    |
-| `Lookup(value T) bool`         | Reports whether `value` has a tag that hasn't been removed.                 |
-| `Size() int`                   | Returns the number of elements currently in the set.                        |
-| `Merge(that *ORSet[T])`        | Unions the tags and tombstones, then drops elements whose tags are all removed. |
+| Method                     | Description                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `NewORSet[T](name string)` | Creates an empty set.                                                           |
+| `Add(value T)`             | Adds `value` with a new unique tag.                                             |
+| `Remove(value T)`          | Removes every tag of `value` that this replica has seen.                        |
+| `Lookup(value T) bool`     | Reports whether `value` has a tag that hasn't been removed.                     |
+| `Size() int`               | Returns the number of elements currently in the set.                            |
+| `Merge(that *ORSet[T])`    | Unions the tags and tombstones, then drops elements whose tags are all removed. |
+| `Clone() *ORSet[T]`        | Returns a deep copy, to hand to another goroutine.                              |
 
 ## Merge semantics
 

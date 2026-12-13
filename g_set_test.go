@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -109,5 +110,23 @@ func TestGSetMergeUnmatchedName(t *testing.T) {
 	}
 	if gset1.Lookup(10) {
 		t.Fatalf("gset lookup for 10 should have been false after merge")
+	}
+}
+
+func TestGSetClone(t *testing.T) {
+	gset := NewGSet[string]("gset1")
+	gset.Add("a")
+
+	clone := gset.Clone()
+	if !reflect.DeepEqual(gset, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	gset.Add("b")
+	if clone.Lookup("b") || clone.Size() != 1 {
+		t.Fatalf("adding to the original should not change the clone")
+	}
+	clone.Add("c")
+	if gset.Lookup("c") {
+		t.Fatalf("adding to the clone should not change the original")
 	}
 }

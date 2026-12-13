@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
@@ -233,5 +234,26 @@ func TestLWWESetMergeUnmatchedName(t *testing.T) {
 	}
 	if set1.Lookup(15) {
 		t.Fatalf("lwweset lookup for 10 should have been false after merge")
+	}
+}
+
+func TestLWWESetClone(t *testing.T) {
+	lwweSet := NewLWWESet[string]("lwweset1")
+	lwweSet.Add("a")
+	lwweSet.Add("b")
+	lwweSet.Remove("b")
+
+	clone := lwweSet.Clone()
+	if !reflect.DeepEqual(lwweSet, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	lwweSet.removeSet["a"] = lwweSet.addSet["a"] + 1
+	lwweSet.addSet["c"] = 1
+	if !clone.Lookup("a") || clone.Lookup("c") {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.addSet["d"] = 1
+	if lwweSet.Lookup("d") {
+		t.Fatalf("updating the clone should not change the original")
 	}
 }

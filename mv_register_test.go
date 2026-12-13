@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
@@ -137,5 +138,28 @@ func TestMVRegisterMergeDoesNotShareState(t *testing.T) {
 
 	if reg2.Value()["node1"] != 1 {
 		t.Fatalf("changing reg1 should not affect reg2 before they merge")
+	}
+}
+
+func TestMVRegisterClone(t *testing.T) {
+	reg := NewMVRegister("reg1", "srv1", "a")
+	other := NewMVRegister("reg1", "srv2", "x")
+	reg.Merge(other)
+
+	clone := reg.Clone()
+	if !reflect.DeepEqual(reg, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	reg.Assign("b")
+	reg.registers["srv2"].Assign("y")
+	if got := clone.Value(); got["srv1"] != "a" || got["srv2"] != "x" {
+		t.Fatalf("updating the original should not change the clone, got %v", got)
+	}
+}
+
+func TestMVRegisterCloneZeroValue(t *testing.T) {
+	var reg MVRegister[string]
+	if clone := reg.Clone(); !reflect.DeepEqual(&reg, clone) {
+		t.Fatalf("clone of a zero value should be a zero value, got %+v", clone)
 	}
 }

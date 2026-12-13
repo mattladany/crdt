@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"maps"
 	"time"
 )
 
@@ -94,4 +95,14 @@ func (lwweSet *LWWESet[T]) Merge(that *LWWESet[T]) {
 		}
 		lwweSet.removeSet[thatValue] = thatTimestamp
 	}
+}
+
+// Clone returns a deep copy of lwweSet that shares no state with it, with the
+// same name. Clone is the safe way to hand state to another goroutine: take
+// the clone in the goroutine that owns lwweSet, then pass it on.
+func (lwweSet *LWWESet[T]) Clone() *LWWESet[T] {
+	clone := *lwweSet
+	clone.addSet = maps.Clone(lwweSet.addSet)
+	clone.removeSet = maps.Clone(lwweSet.removeSet)
+	return &clone
 }

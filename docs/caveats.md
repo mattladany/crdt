@@ -33,14 +33,32 @@ Serialization may be added in a later release.
 
 ## Not safe for concurrent use
 
-No type uses locks. Calling methods on the same value from several goroutines
-at once, where at least one call modifies it, is a data race. This includes
-`Merge`, which reads its argument: don't modify `that` while another goroutine
-is merging it.
+Like maps, slices and most Go types, values have no locks of their own. Any
+number of goroutines may read a value at once: `Value`, `Lookup`, `Size` and the
+other read methods change nothing, and `Merge` doesn't change its argument.
+But calling a method that modifies a value while another goroutine is using
+it is a data race. That includes modifying `that` while another goroutine is
+merging it.
 
-Either guard each value with a `sync.Mutex`, or give each goroutine its own
-replica (with its own node ID, where the type takes one) and merge the replicas
-at a point where they are not being modified.
+Locking is left to you because CRDTs are designed for replicas that change
+independently and merge later, which needs no locks. There are two ways to
+share state between goroutines:
+
+- **Give each goroutine its own replica**, with its own node ID where the type
+  takes one. To share a replica's state, call `Clone` in the goroutine that
+  owns it and send the copy to the other goroutine, for example over a
+  channel. The copy shares nothing with the original, so the receiver can merge
+  it while the owner keeps updating. See the `Example_goroutines` example in
+  [`example_test.go`](../example_test.go).
+- **Share one value and guard it with a `sync.Mutex`.** Hold the lock for every
+  call, reads included if anything writes concurrently. A lock also makes
+  sequences of calls such as `if !s.Lookup(x) { s.Add(x) }` atomic, which
+  locking inside each method could not.
+
+`Merge` copies everything it takes from `that` except the stored values of
+`LWWRegister` and `MVRegister` (see
+[below](#stored-values-are-not-copied-deeply)), so merged replicas share no
+state.
 
 ## Last-writer-wins and clocks
 
@@ -110,6 +128,7 @@ Long-lived objects with high churn will keep growing.
 `LWWRegister` and `MVRegister` store values of any type `T` as they are.
 After a merge, two replicas may hold the same slice, map or pointer. Treat
 stored values as immutable: assign a new value instead of changing one in place.
+`Clone` copies these values in the same shallow way.
 
 ## Differences from the paper
 

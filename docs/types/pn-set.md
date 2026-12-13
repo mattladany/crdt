@@ -16,14 +16,15 @@ per node, so every replica needs a unique node ID.
 
 ## Operations
 
-| Method                                 | Description                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `NewPNSet[T](name, node string)`       | Creates an empty set for replica `node`.                                                        |
-| `Add(value T)`                         | Increments `value`'s counter.                                                                   |
-| `Remove(value T)`                      | Decrements `value`'s counter, even if it is already 0 or below. Ignored if this replica has never seen `value`. |
-| `Lookup(value T) bool`                 | Reports whether `value`'s counter is greater than 0.                                            |
-| `Size() int`                           | Returns the number of elements whose counter is greater than 0.                                 |
-| `Merge(that *PNSet[T])`                | Merges the counters of every element.                                                           |
+| Method                           | Description                                                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `NewPNSet[T](name, node string)` | Creates an empty set for replica `node`.                                                                        |
+| `Add(value T)`                   | Increments `value`'s counter.                                                                                   |
+| `Remove(value T)`                | Decrements `value`'s counter, even if it is already 0 or below. Ignored if this replica has never seen `value`. |
+| `Lookup(value T) bool`           | Reports whether `value`'s counter is greater than 0.                                                            |
+| `Size() int`                     | Returns the number of elements whose counter is greater than 0.                                                 |
+| `Merge(that *PNSet[T])`          | Merges the counters of every element.                                                                           |
+| `Clone() *PNSet[T]`              | Returns a deep copy, to hand to another goroutine.                                                              |
 
 ## Merge semantics
 
@@ -73,6 +74,8 @@ fmt.Println(a.Lookup("alice")) // true
   The paper describes this anomaly in §3.3.4.
 - Likewise, adding an element twice means it must be removed twice.
 - Node IDs must be unique per replica.
+- A clone keeps the original's node ID, so it is a snapshot, not a new
+  replica. Merge it into other replicas, but don't update it.
 - A counter is kept for every element ever added.
 - Merging sets with different names silently does nothing.
 

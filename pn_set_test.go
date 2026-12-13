@@ -1,6 +1,9 @@
 package crdt
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestPNSetInitialization(t *testing.T) {
 	pnset := NewPNSet[int]("pnset", "node1")
@@ -196,5 +199,33 @@ func TestPNSetMergeConcurrentAdds(t *testing.T) {
 
 	if !pnset1.Lookup(5) {
 		t.Fatalf("two concurrent adds and one remove should leave 5 in the set")
+	}
+}
+
+func TestPNSetClone(t *testing.T) {
+	pnset := NewPNSet[string]("pnset1", "srv1")
+	pnset.Add("a")
+	pnset.Add("b")
+	pnset.Remove("b")
+
+	clone := pnset.Clone()
+	if !reflect.DeepEqual(pnset, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	pnset.Remove("a")
+	pnset.Add("b")
+	if !clone.Lookup("a") || clone.Lookup("b") {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.Add("c")
+	if pnset.Lookup("c") {
+		t.Fatalf("updating the clone should not change the original")
+	}
+}
+
+func TestPNSetCloneZeroValue(t *testing.T) {
+	var pnset PNSet[string]
+	if clone := pnset.Clone(); !reflect.DeepEqual(&pnset, clone) {
+		t.Fatalf("clone of a zero value should be a zero value, got %+v", clone)
 	}
 }

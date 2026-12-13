@@ -1,6 +1,7 @@
 package crdt
 
 import (
+	"reflect"
 	"testing"
 )
 
@@ -276,5 +277,55 @@ func TestORSetMergeDoesNotShareState(t *testing.T) {
 
 	if !orset2.Lookup(5) {
 		t.Fatalf("an add concurrent with a remove should survive the merge")
+	}
+}
+
+func TestORSetClone(t *testing.T) {
+	orset := NewORSet[string]("orset1")
+	orset.Add("a")
+	orset.Add("b")
+	orset.Remove("b")
+
+	clone := orset.Clone()
+	if !reflect.DeepEqual(orset, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	orset.Add("a") // adds a second tag to a's existing tag map
+	orset.Remove("a")
+	if !clone.Lookup("a") || len(clone.set["a"]) != 1 {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.Add("b")
+	if orset.Lookup("b") {
+		t.Fatalf("updating the clone should not change the original")
+	}
+}
+
+func TestORSetCloneHandoffIsRaceFree(t *testing.T) {
+	// Run with -race: the owner keeps updating its replica while another
+	// goroutine merges the clones it sent.
+	owner := NewORSet[int]("orset1")
+	snapshots := make(chan *ORSet[int])
+	go func() {
+		defer close(snapshots)
+		for i := range 100 {
+			owner.Add(i % 10)
+			owner.Remove((i + 5) % 10)
+			snapshots <- owner.Clone()
+		}
+	}()
+	receiver := NewORSet[int]("orset1")
+	for snapshot := range snapshots {
+		receiver.Merge(snapshot)
+	}
+	if !reflect.DeepEqual(receiver.set, owner.set) {
+		t.Fatalf("receiver should converge with the owner's final state")
+	}
+}
+
+func TestORSetCloneZeroValue(t *testing.T) {
+	var orset ORSet[string]
+	if clone := orset.Clone(); !reflect.DeepEqual(&orset, clone) {
+		t.Fatalf("clone of a zero value should be a zero value, got %+v", clone)
 	}
 }

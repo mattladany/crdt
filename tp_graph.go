@@ -113,3 +113,13 @@ func (graph *TwoPhaseGraph[T]) Merge(that *TwoPhaseGraph[T]) {
 		graph.edges.Merge(that.edges)
 	}
 }
+
+// Clone returns a deep copy of graph that shares no state with it, with the
+// same name. Clone is the safe way to hand state to another goroutine: take
+// the clone in the goroutine that owns graph, then pass it on.
+func (graph *TwoPhaseGraph[T]) Clone() *TwoPhaseGraph[T] {
+	clone := *graph
+	clone.vertices = graph.vertices.Clone()
+	clone.edges = graph.edges.Clone()
+	return &clone
+}

@@ -45,3 +45,16 @@ func (counter *PNCounter) Merge(that *PNCounter) {
 	counter.positives.Merge(that.positives)
 	counter.negatives.Merge(that.negatives)
 }
+
+// Clone returns a deep copy of counter that shares no state with it.
+//
+// The copy keeps counter's name and node ID, so treat it as a snapshot rather than
+// a new replica: merge it into other replicas, but don't update it alongside
+// counter. Clone is the safe way to hand state to another goroutine: take the
+// clone in the goroutine that owns counter, then pass it on.
+func (counter *PNCounter) Clone() *PNCounter {
+	clone := *counter
+	clone.positives = counter.positives.Clone()
+	clone.negatives = counter.negatives.Clone()
+	return &clone
+}

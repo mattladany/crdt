@@ -1,6 +1,9 @@
 package crdt
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestTPSetInitialization(t *testing.T) {
 	tpset := NewTwoPhaseSet[int]("tpset")
@@ -180,5 +183,26 @@ func TestTPSetMergeUnmatchedName(t *testing.T) {
 	}
 	if tpset.Lookup(15) {
 		t.Fatalf("tpset lookup for 10 should have been false after merge")
+	}
+}
+
+func TestTwoPhaseSetClone(t *testing.T) {
+	tpset := NewTwoPhaseSet[string]("tpset1")
+	tpset.Add("a")
+	tpset.Add("b")
+	tpset.Remove("b")
+
+	clone := tpset.Clone()
+	if !reflect.DeepEqual(tpset, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	tpset.Remove("a")
+	tpset.Add("c")
+	if !clone.Lookup("a") || clone.Lookup("c") {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.Add("d")
+	if tpset.Lookup("d") {
+		t.Fatalf("updating the clone should not change the original")
 	}
 }

@@ -115,7 +115,8 @@ None of these is "correct"; they suit different applications. See
 ## What this package does not do
 
 - It does not send or receive state, and it does not serialize it.
-- It does not make values safe for use from several goroutines at once.
+- It does not lock values for you. Concurrent reads are safe, but give each
+  goroutine its own replica, or guard a shared one with a mutex.
 - It does not garbage-collect tombstones: removed elements in the sets and
   graph are remembered forever.
 

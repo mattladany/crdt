@@ -1,6 +1,9 @@
 package crdt
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestGCounterInitialization(t *testing.T) {
 	counter := NewGCounter("counter1", "srv1")
@@ -82,5 +85,27 @@ func TestGCounterMergeSameNode(t *testing.T) {
 	counter1.Merge(counter2)
 	if counter1.Value() != 4 {
 		t.Fatalf("merged counter value should be 4")
+	}
+}
+
+func TestGCounterClone(t *testing.T) {
+	counter := NewGCounter("counter1", "srv1")
+	counter.Increment()
+	other := NewGCounter("counter1", "srv2")
+	other.Increment()
+	counter.Merge(other)
+
+	clone := counter.Clone()
+	if !reflect.DeepEqual(counter, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	counter.Increment()
+	if clone.Value() != 2 {
+		t.Fatalf("incrementing the original should not change the clone")
+	}
+	clone.Increment()
+	clone.Increment()
+	if counter.Value() != 3 {
+		t.Fatalf("incrementing the clone should not change the original")
 	}
 }

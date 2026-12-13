@@ -53,3 +53,12 @@ func (gset *GSet[T]) Merge(that *GSet[T]) {
 		}
 	}
 }
+
+// Clone returns a deep copy of gset that shares no state with it, with the
+// same name. Clone is the safe way to hand state to another goroutine: take
+// the clone in the goroutine that owns gset, then pass it on.
+func (gset *GSet[T]) Clone() *GSet[T] {
+	clone := *gset
+	clone.set = maps.Clone(gset.set)
+	return &clone
+}

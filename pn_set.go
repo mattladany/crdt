@@ -82,3 +82,20 @@ func (pnset *PNSet[T]) Merge(that *PNSet[T]) {
 		counter.Merge(thatCounter)
 	}
 }
+
+// Clone returns a deep copy of pnset that shares no state with it.
+//
+// The copy keeps pnset's name and node ID, so treat it as a snapshot rather than
+// a new replica: merge it into other replicas, but don't update it alongside
+// pnset. Clone is the safe way to hand state to another goroutine: take the
+// clone in the goroutine that owns pnset, then pass it on.
+func (pnset *PNSet[T]) Clone() *PNSet[T] {
+	clone := *pnset
+	if pnset.set != nil {
+		clone.set = make(map[T]*PNCounter, len(pnset.set))
+		for value, counter := range pnset.set {
+			clone.set[value] = counter.Clone()
+		}
+	}
+	return &clone
+}

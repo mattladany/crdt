@@ -15,12 +15,13 @@ own node's count. The counter's value is the sum of all the counts.
 
 ## Operations
 
-| Method                               | Description                                   |
-| ------------------------------------ | --------------------------------------------- |
-| `NewGCounter(name, node string)`     | Creates a counter at 0 for replica `node`.    |
-| `Increment()`                        | Adds 1 to this node's count.                  |
-| `Value() int`                        | Returns the sum of all nodes' counts.         |
-| `Merge(that *GCounter)`              | Takes the larger count for every node.        |
+| Method                           | Description                                        |
+| -------------------------------- | -------------------------------------------------- |
+| `NewGCounter(name, node string)` | Creates a counter at 0 for replica `node`.         |
+| `Increment()`                    | Adds 1 to this node's count.                       |
+| `Value() int`                    | Returns the sum of all nodes' counts.              |
+| `Merge(that *GCounter)`          | Takes the larger count for every node.             |
+| `Clone() *GCounter`              | Returns a deep copy, to hand to another goroutine. |
 
 ## Merge semantics
 
@@ -50,6 +51,8 @@ fmt.Println(a.Value()) // 3
 
 - Every replica needs its own node ID. Two replicas that share one overwrite
   each other's count, and increments are lost.
+- A clone keeps the original's node ID, so it is a snapshot, not a new
+  replica. Merge it into other replicas, but don't update it.
 - Merging counters with different names silently does nothing.
 - Every node ID ever seen keeps a slot forever.
 

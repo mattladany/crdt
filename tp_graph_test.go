@@ -1,6 +1,9 @@
 package crdt
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestTPGraphInitialization(t *testing.T) {
 	tpgraph := NewTwoPhaseGraph[int]("tpgraph")
@@ -373,5 +376,26 @@ func TestTPGraphMergeEdgeToRemovedVertex(t *testing.T) {
 		if g.EdgeCount() != 0 {
 			t.Fatalf("replica %d: edge count should be 0, got %d", i+1, g.EdgeCount())
 		}
+	}
+}
+
+func TestTwoPhaseGraphClone(t *testing.T) {
+	graph := NewTwoPhaseGraph[string]("graph1")
+	graph.AddVertex("a")
+	graph.AddVertex("b")
+	graph.AddEdge("a", "b")
+
+	clone := graph.Clone()
+	if !reflect.DeepEqual(graph, clone) {
+		t.Fatalf("clone should equal the original")
+	}
+	graph.RemoveVertex("b")
+	graph.AddVertex("c")
+	if !clone.LookupEdge("a", "b") || clone.LookupVertex("c") {
+		t.Fatalf("updating the original should not change the clone")
+	}
+	clone.AddVertex("d")
+	if graph.LookupVertex("d") {
+		t.Fatalf("updating the clone should not change the original")
 	}
 }

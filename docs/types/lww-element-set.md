@@ -24,14 +24,15 @@ remove wins.
 
 ## Operations
 
-| Method                          | Description                                                                         |
-| ------------------------------- | ----------------------------------------------------------------------------------- |
-| `NewLWWESet[T](name string)`    | Creates an empty set.                                                               |
-| `Add(value T)`                  | Records an add of `value` at the current time.                                      |
-| `Remove(value T)`               | Records a remove of `value` at the current time. Ignored if this replica has never seen `value` added. |
-| `Lookup(value T) bool`          | Reports whether the latest add of `value` is later than its latest remove.          |
-| `Size() int`                    | Returns the number of elements currently in the set.                                |
-| `Merge(that *LWWESet[T])`       | Keeps the later timestamp for each element, separately for adds and removes.        |
+| Method                       | Description                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `NewLWWESet[T](name string)` | Creates an empty set.                                                                                  |
+| `Add(value T)`               | Records an add of `value` at the current time.                                                         |
+| `Remove(value T)`            | Records a remove of `value` at the current time. Ignored if this replica has never seen `value` added. |
+| `Lookup(value T) bool`       | Reports whether the latest add of `value` is later than its latest remove.                             |
+| `Size() int`                 | Returns the number of elements currently in the set.                                                   |
+| `Merge(that *LWWESet[T])`    | Keeps the later timestamp for each element, separately for adds and removes.                           |
+| `Clone() *LWWESet[T]`        | Returns a deep copy, to hand to another goroutine.                                                     |
 
 ## Merge semantics
 

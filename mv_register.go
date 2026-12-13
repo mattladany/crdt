@@ -54,3 +54,22 @@ func (reg *MVRegister[T]) Merge(that *MVRegister[T]) {
 		}
 	}
 }
+
+// Clone returns a deep copy of reg that shares no state with it.
+//
+// The copy keeps reg's name and node ID, so treat it as a snapshot rather than
+// a new replica: merge it into other replicas, but don't update it alongside
+// reg. Clone is the safe way to hand state to another goroutine: take the
+// clone in the goroutine that owns reg, then pass it on.
+//
+// Stored values are copied as is, not deeply.
+func (reg *MVRegister[T]) Clone() *MVRegister[T] {
+	clone := *reg
+	if reg.registers != nil {
+		clone.registers = make(map[string]*LWWRegister[T], len(reg.registers))
+		for node, register := range reg.registers {
+			clone.registers[node] = register.Clone()
+		}
+	}
+	return &clone
+}
